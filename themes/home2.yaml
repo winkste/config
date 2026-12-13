@@ -1,0 +1,39 @@
+# Dark petrol theme for the Home2 wall dashboard (Bubble Card based).
+# Select it per device/user in the profile settings.
+home2:
+  # Base colors
+  primary-background-color: "#0d1b21"
+  secondary-background-color: "#132730"
+  primary-text-color: "#e3ecef"
+  secondary-text-color: "#9fb4bc"
+  disabled-text-color: "#5f7780"
+  divider-color: "#20363f"
+  primary-color: "#4fb3c8"
+  accent-color: "#4fb3c8"
+  state-icon-color: "#c9d6db"
+  state-icon-active-color: "#4fb3c8"
+  paper-item-icon-color: "#c9d6db"
+
+  # Cards: flat, square, no shadow
+  card-background-color: "#17303a"
+  ha-card-background: "#17303a"
+  ha-card-border-radius: "4px"
+  ha-card-border-width: "0px"
+  ha-card-box-shadow: "none"
+
+  # Header and sidebar (hidden in kiosk mode, kept consistent anyway)
+  app-header-background-color: "#0d1b21"
+  app-header-text-color: "#e3ecef"
+  sidebar-background-color: "#0d1b21"
+  sidebar-text-color: "#c9d6db"
+  sidebar-icon-color: "#9fb4bc"
+  sidebar-selected-icon-color: "#4fb3c8"
+
+  # Bubble Card
+  bubble-main-background-color: "#17303a"
+  bubble-secondary-background-color: "#132730"
+  bubble-pop-up-background-color: "#0d1b21"
+  bubble-border-radius: "4px"
+  bubble-sub-button-border-radius: "4px"
+  bubble-icon-background-color: "transparent"
+  bubble-accent-color: "#4fb3c8"

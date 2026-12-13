@@ -1,0 +1,1195 @@
+views:
+  # ===========================================================================
+  # Main page: fixed grid (layout-card), rooms as Bubble buttons, rooms open
+  # Bubble pop-ups with the details
+  # ===========================================================================
+  - title: Main
+    path: main
+    icon: mdi:home
+    type: custom:grid-layout
+    layout:
+      grid-template-columns: 1fr 2fr 1fr
+      grid-template-rows: auto
+      grid-gap: 8px
+      margin: 8px
+      grid-template-areas: |
+        "aussen uhr innen"
+        "wetter uhr energie"
+        "aktie uhr energie"
+        "raeume raeume raeume"
+        "popups popups popups"
+      mediaquery:
+        "(max-width: 800px)":
+          grid-template-columns: 100%
+          grid-template-areas: |
+            "uhr"
+            "aussen"
+            "innen"
+            "raeume"
+            "energie"
+            "wetter"
+            "aktie"
+            "popups"
+    cards:
+      # --- Top row ----------------------------------------------------------
+      - type: sensor
+        entity: sensor.shellybluht1_1_temperatur
+        name: Außen (Wintergarten)
+        graph: line
+        hours_to_show: 24
+        detail: 1
+        view_layout:
+          grid-area: aussen
+
+      - type: vertical-stack
+        view_layout:
+          grid-area: uhr
+        cards:
+          - type: clock
+            clock_style: digital
+            clock_size: large
+            show_seconds: false
+          - type: markdown
+            text_only: true
+            content: |-
+              {%- set tage = ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'] -%}
+              {%- set monate = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] -%}
+              <center><h2>{{ tage[now().weekday()] }}, {{ now().day }}. {{ monate[now().month - 1] }} {{ now().year }}</h2></center>
+
+      - type: sensor
+        entity: sensor.dev407_am2301_temperature
+        name: Innen (Flur unten)
+        graph: line
+        hours_to_show: 24
+        detail: 1
+        view_layout:
+          grid-area: innen
+
+      - type: weather-forecast
+        entity: weather.forecast_home
+        forecast_type: daily
+        show_current: false
+        view_layout:
+          grid-area: wetter
+          show:
+            mediaquery: "(min-width: 800px)"
+
+      - type: custom:mini-graph-card
+        name: Baker Hughes – 1 Woche
+        icon: mdi:currency-usd
+        entities:
+          - entity: sensor.yahoofinance_bkr
+        hours_to_show: 168
+        show:
+          extrema: true
+          icon: true
+          graph: line
+          name: true
+          name_adaptive_color: true
+          icon_adaptive_color: true
+        view_layout:
+          grid-area: aktie
+          show:
+            mediaquery: "(min-width: 800px)"
+
+      - type: energy-distribution
+        title: Energieverteilung
+        view_layout:
+          grid-area: energie
+
+      # --- Rooms ------------------------------------------------------------
+      # Tile look: icon on top, name, state, row of small status icons.
+      # Switches sit in the same row; details open in the room pop-up.
+      - type: grid
+        columns: 4
+        square: false
+        view_layout:
+          grid-area: raeume
+        cards:
+          - &tile
+            type: custom:bubble-card
+            card_type: button
+            button_type: state
+            card_layout: large
+            rows: 3
+            entity: sensor.dev407_am2301_temperature
+            name: Flur unten
+            icon: mdi:stairs-down
+            tap_action:
+              action: navigate
+              navigation_path: "#flur"
+            styles: &tile_styles |
+              .bubble-wrapper {
+                flex-direction: column !important;
+                justify-content: center !important;
+                gap: 6px;
+              }
+              .bubble-icon-container {
+                margin: 0 !important;
+                background: none !important;
+                --mdc-icon-size: 30px;
+              }
+              .bubble-name-container {
+                flex-grow: 0 !important;
+                margin: 0 !important;
+                align-items: center !important;
+                text-align: center;
+              }
+              .bubble-name {
+                font-size: 17px !important;
+              }
+              .bubble-state {
+                font-size: 15px !important;
+                opacity: 0.85;
+              }
+              .bubble-sub-button-container {
+                inset-inline-end: 0 !important;
+                justify-content: center !important;
+                gap: 8px !important;
+              }
+            sub_button:
+              main:
+                - entity: sensor.dev407_am2301_humidity
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+                - entity: binary_sensor.dev407_switch1
+                  icon: mdi:motion-sensor
+                  tap_action:
+                    action: more-info
+                - entity: switch.lidl_relay3
+                  icon: mdi:lamp
+                  tap_action:
+                    action: toggle
+
+          - <<: *tile
+            entity: sensor.dev400_am2301_temperature
+            name: Flur oben
+            icon: mdi:stairs-up
+            tap_action:
+              action: navigate
+              navigation_path: "#flur"
+            sub_button:
+              main:
+                - entity: sensor.dev400_am2301_humidity
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+
+          - <<: *tile
+            button_type: name
+            entity: light.kuche_rgbw
+            name: Küche
+            icon: mdi:stove
+            tap_action:
+              action: navigate
+              navigation_path: "#kueche"
+            sub_button:
+              main:
+                - entity: binary_sensor.lidl_window1
+                  icon: mdi:window-closed-variant
+                  tap_action:
+                    action: more-info
+                - entity: switch.lidl_relay5
+                  icon: mdi:fan
+                  tap_action:
+                    action: more-info
+                - entity: light.kuche_rgbw
+                  icon: mdi:led-strip-variant
+                  tap_action:
+                    action: toggle
+
+          - <<: *tile
+            entity: sensor.temperature_humidity_sensor_16a7_temperature
+            name: Gäste
+            icon: mdi:desk
+            tap_action:
+              action: navigate
+              navigation_path: "#zimmer"
+            sub_button:
+              main:
+                - entity: sensor.temperature_humidity_sensor_16a7_humidity
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+                - entity: switch.lidl_relay1
+                  icon: mdi:monitor
+                  tap_action:
+                    action: toggle
+
+          - <<: *tile
+            entity: sensor.sensor_xia_child_sensor_xia_child_temperature
+            name: Kinder
+            icon: mdi:teddy-bear
+            tap_action:
+              action: navigate
+              navigation_path: "#zimmer"
+            sub_button:
+              main:
+                - entity: sensor.sensor_xia_child_sensor_xia_child_humidity
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+
+          - <<: *tile
+            entity: sensor.temperature_humidity_sensor_8c66_temperature
+            name: Eltern
+            icon: mdi:bed
+            tap_action:
+              action: navigate
+              navigation_path: "#zimmer"
+            sub_button:
+              main:
+                - entity: sensor.temperature_humidity_sensor_8c66_humidity
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+
+          - <<: *tile
+            entity: sensor.shellybluht1_1_temperatur
+            name: Wintergarten
+            icon: mdi:table-furniture
+            tap_action:
+              action: navigate
+              navigation_path: "#wintergarten"
+            sub_button:
+              main:
+                - entity: sensor.shellybluht1_1_luftfeuchtigkeit
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+                - entity: binary_sensor.shellyblumo1_1_bewegung
+                  icon: mdi:motion-sensor
+                  tap_action:
+                    action: more-info
+
+          - <<: *tile
+            entity: sensor.dev28_temperature_dht
+            name: Außen
+            icon: mdi:tree
+            tap_action:
+              action: navigate
+              navigation_path: "#aussen"
+            sub_button:
+              main:
+                - entity: sensor.dev28_humidity_dht
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+                - entity: light.dev50_r8
+                  icon: mdi:ceiling-light
+                  tap_action:
+                    action: toggle
+                - entity: light.dev50_r5
+                  icon: mdi:wall-sconce
+                  tap_action:
+                    action: toggle
+
+          - <<: *tile
+            entity: sensor.sonoff_measure1_temp
+            name: HWR
+            icon: mdi:washing-machine
+            tap_action:
+              action: navigate
+              navigation_path: "#hwr"
+            sub_button:
+              main:
+                - entity: sensor.sonoff_measure1_hum
+                  icon: mdi:water-percent
+                  state_content: state
+                  show_background: false
+                  tap_action:
+                    action: none
+                - entity: binary_sensor.shellyflood_1_flood
+                  icon: mdi:water-alert
+                  tap_action:
+                    action: more-info
+                - entity: binary_sensor.shellysmoke_hwr_smoke
+                  icon: mdi:fire-alert
+                  tap_action:
+                    action: more-info
+                - entity: binary_sensor.lidl_bewegung_02
+                  icon: mdi:motion-sensor
+                  tap_action:
+                    action: more-info
+
+          - <<: *tile
+            button_type: name
+            entity: binary_sensor.dev62_motion
+            name: Carport
+            icon: mdi:car
+            tap_action:
+              action: navigate
+              navigation_path: "#carport"
+            sub_button:
+              main:
+                - entity: binary_sensor.dev62_motion
+                  icon: mdi:motion-sensor
+                  tap_action:
+                    action: more-info
+                - entity: binary_sensor.dev408_switch1
+                  icon: mdi:motion-sensor
+                  tap_action:
+                    action: more-info
+
+          - <<: *tile
+            button_type: name
+            entity: binary_sensor.dev71_motion
+            name: Gartenschuppen
+            icon: mdi:shed
+            tap_action:
+              action: navigate
+              navigation_path: "#carport"
+            sub_button:
+              main:
+                - entity: binary_sensor.dev71_motion
+                  icon: mdi:motion-sensor
+                  tap_action:
+                    action: more-info
+
+          # --- Navigation to the subpages, same tile look --------------------
+          - <<: *tile
+            button_type: name
+            entity: sensor.dev407_am2301_temperature
+            name: Bewegung
+            icon: mdi:motion-sensor
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-home2/bewegung
+            sub_button:
+              main: []
+          - <<: *tile
+            button_type: name
+            entity: sensor.dev407_am2301_temperature
+            name: Temperaturen
+            icon: mdi:thermometer
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-home2/temperaturen
+            sub_button:
+              main: []
+          - <<: *tile
+            button_type: name
+            entity: sensor.solarnet_pv_leistung
+            name: Energie
+            icon: mdi:lightning-bolt
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-home2/energie
+            sub_button:
+              main: []
+
+      # --- Pop-ups (hidden until opened via #hash) ---------------------------
+      - type: vertical-stack
+        view_layout:
+          grid-area: popups
+        cards:
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#flur"
+            name: Flur
+            icon: mdi:stairs
+            cards:
+              - type: custom:bubble-card
+                card_type: separator
+                name: Flur unten
+                icon: mdi:stairs-down
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.dev407
+                    name: Ambi-Licht
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: switch.lidl_relay3
+                    name: Kugeln
+                    icon: mdi:lamp
+                    tap_action:
+                      action: toggle
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.dev407_switch1
+                    name: Bewegung
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev407_am2301_humidity
+                    name: Luftfeuchtigkeit
+              - type: custom:bubble-card
+                card_type: separator
+                name: Flur oben
+                icon: mdi:stairs-up
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.dev400
+                    name: Ambi-Licht
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.dev400_switch1
+                    name: Bewegung
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev400_am2301_temperature
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev400_am2301_humidity
+                    name: Luftfeuchtigkeit
+
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#kueche"
+            name: Küche
+            icon: mdi:stove
+            cards:
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.lidl_window1
+                    name: Fenster
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: switch.lidl_relay5
+                    name: Dunste (Automatik)
+                    icon: mdi:fan
+                    state_content: [state, last-changed]
+              - type: custom:bubble-card
+                card_type: separator
+                name: Licht
+                icon: mdi:led-strip-variant
+              - type: custom:bubble-card
+                card_type: button
+                button_type: slider
+                entity: light.kuche_rgbw
+                name: Alle RGBW
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.shellyplusrgbwpm_device1_light_0
+                    name: Tresen Esszimmer
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.shellyplusrgbwpm_device1_light_1
+                    name: Tresen Küche
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.shellyplusrgbwpm_device2_light_0
+                    name: Küche Wand
+
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#zimmer"
+            name: Gäste, Kinder, Eltern
+            icon: mdi:bed
+            cards:
+              - type: custom:bubble-card
+                card_type: separator
+                name: Gäste
+                icon: mdi:desk
+              - type: grid
+                columns: 3
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.temperature_humidity_sensor_16a7_temperature
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.temperature_humidity_sensor_16a7_humidity
+                    name: Luftfeuchtigkeit
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: switch.lidl_relay1
+                    name: PC
+                    icon: mdi:monitor
+                    tap_action:
+                      action: toggle
+              - type: custom:bubble-card
+                card_type: separator
+                name: Kinder
+                icon: mdi:teddy-bear
+              - type: grid
+                columns: 3
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.sensor_xia_child_sensor_xia_child_temperature
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.sensor_xia_child_sensor_xia_child_humidity
+                    name: Luftfeuchtigkeit
+              - type: custom:bubble-card
+                card_type: separator
+                name: Eltern
+                icon: mdi:bed
+              - type: grid
+                columns: 3
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.temperature_humidity_sensor_8c66_temperature
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.temperature_humidity_sensor_8c66_humidity
+                    name: Luftfeuchtigkeit
+
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#wintergarten"
+            name: Wintergarten
+            icon: mdi:table-furniture
+            cards:
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.shellybluht1_1_temperatur
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.shellybluht1_1_luftfeuchtigkeit
+                    name: Luftfeuchtigkeit
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.shellyblumo1_1_bewegung
+                    name: Bewegung
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.shellyblumo1_1_beleuchtungsstarke
+                    name: Helligkeit
+              - type: custom:bubble-card
+                card_type: separator
+                name: Licht
+                icon: mdi:lightbulb-group
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.glas_house_lights
+                    name: Bodenspots
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.glas_house_lights_wall
+                    name: Wandlicht
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: light.dev50_r1
+                    name: Steckdose links
+                    icon: mdi:power-socket-de
+                    tap_action:
+                      action: toggle
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: light.dev50_r4
+                    name: Steckdose rechts
+                    icon: mdi:power-socket-de
+                    tap_action:
+                      action: toggle
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: input_boolean.terrace_automatik_stop
+                    name: Automatik aus
+                    icon: mdi:robot-off
+                    tap_action:
+                      action: toggle
+
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#aussen"
+            name: Außen
+            icon: mdi:tree
+            cards:
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev28_temperature_dht
+                    name: Temperatur außen
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev28_humidity_dht
+                    name: Luftfeuchtigkeit außen
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev28_temperature_dht1
+                    name: Gartenhaus innen
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev28_humidity_dht1
+                    name: Gartenhaus Feuchte
+              - type: custom:bubble-card
+                card_type: separator
+                name: Licht
+                icon: mdi:lightbulb-group
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.dev50_r8
+                    name: Grill Decke
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.dev50_r5
+                    name: Grill Wand
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.dev50_r3
+                    name: Steh links
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: slider
+                    entity: light.dev50_r2
+                    name: Steh rechts
+
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#hwr"
+            name: Hauswirtschaftsraum
+            icon: mdi:washing-machine
+            cards:
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.sonoff_measure1_temp
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.sonoff_measure1_hum
+                    name: Luftfeuchtigkeit
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.shellyflood_1_flood
+                    name: Wasser
+                    icon: mdi:water-alert
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.shellysmoke_hwr_smoke
+                    name: Rauch
+                    icon: mdi:fire-alert
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.lidl_bewegung_02
+                    name: Bewegung
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: switch.lidl_relay6
+                    name: Licht
+                    icon: mdi:lightbulb
+                    tap_action:
+                      action: toggle
+              - type: custom:bubble-card
+                card_type: separator
+                name: Geräte (nur Anzeige)
+                icon: mdi:flash
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.plugsg3_3_switch_0_power
+                    name: Waschmaschine
+                    icon: mdi:washing-machine
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.plugsg3_2_switch_0_power
+                    name: Trockner
+                    icon: mdi:tumble-dryer
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.ds220_1_temperatur
+                    name: Synology
+                    icon: mdi:nas
+
+          - type: custom:bubble-card
+            card_type: pop-up
+            hash: "#carport"
+            name: Carport & Schuppen
+            icon: mdi:car
+            cards:
+              - type: custom:bubble-card
+                card_type: separator
+                name: Bewegung
+                icon: mdi:motion-sensor
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.dev62_motion
+                    name: Carport
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.dev408_switch1
+                    name: Holz
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.dev63_motion
+                    name: Gartenhaus
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: binary_sensor.dev71_motion
+                    name: Schuppen
+                    icon: mdi:motion-sensor
+                    state_content: [state, last-changed]
+              - type: custom:bubble-card
+                card_type: separator
+                name: Licht
+                icon: mdi:lightbulb-group
+              - type: grid
+                columns: 3
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: light.dev408
+                    name: Holz
+                    tap_action:
+                      action: toggle
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: light.dev62
+                    name: Carport
+                    tap_action:
+                      action: toggle
+                  - type: custom:bubble-card
+                    card_type: button
+                    entity: light.dev63
+                    name: Gartenhaus
+                    tap_action:
+                      action: toggle
+              - type: custom:bubble-card
+                card_type: separator
+                name: Schuppen
+                icon: mdi:shed
+              - type: grid
+                columns: 2
+                square: false
+                cards:
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev71_temperature_dht
+                    name: Temperatur
+                  - type: custom:bubble-card
+                    card_type: button
+                    button_type: state
+                    entity: sensor.dev71_humidity_dht
+                    name: Luftfeuchtigkeit
+
+  # ===========================================================================
+  # Subpage: motion
+  # ===========================================================================
+  - title: Bewegung
+    path: bewegung
+    icon: mdi:motion-sensor
+    subview: true
+    back_path: /dashboard-home2/main
+    type: custom:grid-layout
+    layout:
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))
+      grid-gap: 8px
+      margin: 8px
+    cards:
+      - type: custom:bubble-card
+        card_type: separator
+        name: Innen
+        icon: mdi:home
+        view_layout:
+          grid-column: 1 / -1
+      - &motion
+        type: custom:bubble-card
+        card_type: button
+        button_type: state
+        entity: binary_sensor.dev400_switch1
+        name: Flur oben
+        icon: mdi:motion-sensor
+        state_content: [state, last-changed]
+      - <<: *motion
+        entity: binary_sensor.dev407_switch1
+        name: Flur unten
+      - <<: *motion
+        entity: binary_sensor.lidl_bewegung_02
+        name: Hauswirtschaftsraum
+      - <<: *motion
+        entity: binary_sensor.shellyblumo1_1_bewegung
+        name: Wintergarten
+      - type: custom:bubble-card
+        card_type: separator
+        name: Außen
+        icon: mdi:tree
+        view_layout:
+          grid-column: 1 / -1
+      - <<: *motion
+        entity: binary_sensor.dev401_switch1
+        name: Haustür
+      - <<: *motion
+        entity: binary_sensor.dev62_motion
+        name: Carport
+      - <<: *motion
+        entity: binary_sensor.dev408_switch1
+        name: Carport Holz
+      - <<: *motion
+        entity: binary_sensor.dev63_motion
+        name: Gartenhaus
+      - <<: *motion
+        entity: binary_sensor.dev71_motion
+        name: Schuppen
+      - type: logbook
+        title: Verlauf (12 Stunden)
+        hours_to_show: 12
+        target:
+          entity_id:
+            - binary_sensor.dev400_switch1
+            - binary_sensor.dev407_switch1
+            - binary_sensor.lidl_bewegung_02
+            - binary_sensor.shellyblumo1_1_bewegung
+            - binary_sensor.dev401_switch1
+            - binary_sensor.dev62_motion
+            - binary_sensor.dev408_switch1
+            - binary_sensor.dev63_motion
+            - binary_sensor.dev71_motion
+        view_layout:
+          grid-column: 1 / -1
+      - type: custom:bubble-card
+        card_type: button
+        button_type: name
+        name: Schließen
+        icon: mdi:close
+        tap_action:
+          action: navigate
+          navigation_path: /dashboard-home2/main
+        view_layout:
+          grid-column: 1 / -1
+
+  # ===========================================================================
+  # Subpage: temperatures and humidity
+  # ===========================================================================
+  - title: Temperaturen
+    path: temperaturen
+    icon: mdi:thermometer
+    subview: true
+    back_path: /dashboard-home2/main
+    type: custom:grid-layout
+    layout:
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr))
+      grid-gap: 8px
+      margin: 8px
+    cards:
+      - &temp
+        type: custom:bubble-card
+        card_type: button
+        button_type: state
+        card_layout: large
+        entity: sensor.dev407_am2301_temperature
+        name: Flur unten
+        icon: mdi:thermometer
+        sub_button:
+          main:
+            - entity: sensor.dev407_am2301_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.dev400_am2301_temperature
+        name: Flur oben
+        sub_button:
+          main:
+            - entity: sensor.dev400_am2301_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.sonoff_measure1_temp
+        name: Hauswirtschaftsraum
+        sub_button:
+          main:
+            - entity: sensor.sonoff_measure1_hum
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.temperature_humidity_sensor_1086_temperature
+        name: Bad unten
+        sub_button:
+          main:
+            - entity: sensor.temperature_humidity_sensor_1086_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.sensor_xia_secbath_sensor_xia_secbath_temperature
+        name: Bad oben
+        sub_button:
+          main:
+            - entity: sensor.sensor_xia_secbath_sensor_xia_secbath_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.temperature_humidity_sensor_16a7_temperature
+        name: Gäste
+        sub_button:
+          main:
+            - entity: sensor.temperature_humidity_sensor_16a7_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.temperature_humidity_sensor_8c66_temperature
+        name: Eltern
+        sub_button:
+          main:
+            - entity: sensor.temperature_humidity_sensor_8c66_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.sensor_xia_child_sensor_xia_child_temperature
+        name: Kinder
+        sub_button:
+          main:
+            - entity: sensor.sensor_xia_child_sensor_xia_child_humidity
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.shellybluht1_1_temperatur
+        name: Wintergarten
+        sub_button:
+          main:
+            - entity: sensor.shellybluht1_1_luftfeuchtigkeit
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.dev28_temperature_dht
+        name: Außen
+        sub_button:
+          main:
+            - entity: sensor.dev28_humidity_dht
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.dev28_temperature_dht1
+        name: Gartenhaus
+        sub_button:
+          main:
+            - entity: sensor.dev28_humidity_dht1
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - <<: *temp
+        entity: sensor.dev71_temperature_dht
+        name: Schuppen
+        sub_button:
+          main:
+            - entity: sensor.dev71_humidity_dht
+              icon: mdi:water-percent
+              state_content: state
+              show_background: false
+      - type: history-graph
+        title: Temperaturen (24 Stunden)
+        hours_to_show: 24
+        entities:
+          - entity: sensor.dev407_am2301_temperature
+            name: Flur unten
+          - entity: sensor.dev400_am2301_temperature
+            name: Flur oben
+          - entity: sensor.temperature_humidity_sensor_16a7_temperature
+            name: Gäste
+          - entity: sensor.temperature_humidity_sensor_8c66_temperature
+            name: Eltern
+          - entity: sensor.sensor_xia_child_sensor_xia_child_temperature
+            name: Kinder
+          - entity: sensor.shellybluht1_1_temperatur
+            name: Wintergarten
+          - entity: sensor.dev28_temperature_dht
+            name: Außen
+        view_layout:
+          grid-column: 1 / -1
+      - type: custom:bubble-card
+        card_type: button
+        button_type: name
+        name: Schließen
+        icon: mdi:close
+        tap_action:
+          action: navigate
+          navigation_path: /dashboard-home2/main
+        view_layout:
+          grid-column: 1 / -1
+
+  # ===========================================================================
+  # Subpage: energy, cards of the energy dashboard in a grid
+  # ===========================================================================
+  - title: Energie
+    path: energie
+    icon: mdi:lightning-bolt
+    subview: true
+    back_path: /dashboard-home2/main
+    type: custom:grid-layout
+    layout:
+      grid-template-columns: 1fr 1fr
+      grid-gap: 8px
+      margin: 8px
+      grid-template-areas: |
+        "verteilung nutzung"
+        "verteilung solar"
+        "quellen gauges"
+        "footer footer"
+      mediaquery:
+        "(max-width: 800px)":
+          grid-template-columns: 100%
+          grid-template-areas: |
+            "verteilung"
+            "gauges"
+            "nutzung"
+            "solar"
+            "quellen"
+            "footer"
+    cards:
+      # Footer: date selection and close button
+      - type: grid
+        columns: 2
+        square: false
+        view_layout:
+          grid-area: footer
+        cards:
+          - type: energy-date-selection
+          - type: custom:bubble-card
+            card_type: button
+            button_type: name
+            name: Schließen
+            icon: mdi:close
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-home2/main
+      - type: energy-distribution
+        title: Energieverteilung
+        link_dashboard: true
+        view_layout:
+          grid-area: verteilung
+      - type: energy-usage-graph
+        title: Energienutzung
+        view_layout:
+          grid-area: nutzung
+      - type: energy-solar-graph
+        title: Solarproduktion
+        view_layout:
+          grid-area: solar
+      - type: energy-sources-table
+        title: Quellen
+        view_layout:
+          grid-area: quellen
+      - type: grid
+        columns: 3
+        square: false
+        view_layout:
+          grid-area: gauges
+        cards:
+          - type: energy-self-sufficiency-gauge
+          - type: energy-solar-consumed-gauge
+          - type: energy-grid-neutrality-gauge

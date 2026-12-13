@@ -15,8 +15,33 @@ views:
               - aspect_ratio: 80%
                 title: Regenradar
                 type: iframe
-                url: >-
-                  https://embed.windy.com/embed2.html?lat=52.676&lon=10.080&zoom=6&level=surface&overlay=rain&menu=&message=&marker=true&calendar=&pressure=&type=map&location=coordinates&detail=&detailLat=52.617&detailLon=10.083&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1
+                url: https://embed.windy.com/embed2.html?lat=52.676&lon=10.080&zoom=6&level=surface&overlay=rain&menu=&message=&marker=true&calendar=&pressure=&type=map&location=coordinates&detail=&detailLat=52.617&detailLon=10.083&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1
+              - square: false
+                type: grid
+                cards:
+                  - type: custom:mini-graph-card
+                    name: Baker Stock - 1 week
+                    icon: mdi:currency-usd
+                    entities:
+                      - entity: sensor.yahoofinance_bkr
+                    hours_to_show: 168
+                    show:
+                      extrema: true
+                      icon: true
+                      graph: line
+                      name: true
+                      name_adaptive_color: true
+                      icon_adaptive_color: true
+                  - type: entities
+                    entities:
+                      - entity: sensor.yahoofinance_bkr
+                      - entity: binary_sensor.bkr_stock_trend
+                      - entity: sensor.yahoofinance_slb
+                      - entity: binary_sensor.slb_stock_trend
+                      - entity: sensor.yahoofinance_hal
+                      - entity: binary_sensor.hal_stock_trend
+                    state_color: true
+                columns: 1
             columns: 1
         columns: 1
   - title: Wohnzimmer
@@ -26,15 +51,17 @@ views:
     cards:
       - type: grid
         cards:
-          - type: grid
+          - square: false
+            type: grid
             cards:
               - show_name: true
                 show_icon: true
                 type: button
                 tap_action:
                   action: toggle
-                entity: light.dev04
+                entity: switch.plugsg3_7
                 name: Lampe PC
+                icon: mdi:desk-lamp
               - type: button
                 tap_action:
                   action: toggle
@@ -50,117 +77,46 @@ views:
                   action: toggle
                 entity: light.dev80_l2
                 name: Schrank rechts
-            columns: 4
-            square: false
-          - type: grid
-            cards:
-              - graph: line
-                type: sensor
-                entity: sensor.dev406_am2301_temperature
-                name: Temperatur
-                unit: °C
-                detail: 1
-              - graph: line
-                type: sensor
-                entity: sensor.dev406_am2301_humidity
-                icon: mdi:water
-                unit: '%'
-                name: Luftfeuchtigkeit
-                detail: 1
-            columns: 2
-            square: false
-          - type: grid
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: switch.lidl_relay4
+                name: Esszimmer Fenster
+                icon: mdi:power-plug
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: switch.plugsg3_8
+                name: Esszimmer Tür
+                icon: mdi:power-plug
+            columns: 3
+          - square: false
+            type: grid
             cards:
               - show_name: true
                 show_icon: true
                 type: button
                 tap_action:
                   action: more-info
-                icon: mdi:run
-                name: Bewegung
+                icon: mdi:lamp
+                name: Tischlampe
                 hold_action:
                   action: more-info
                 show_state: false
-                entity: binary_sensor.dev406_switch1
-              - type: light
-                entity: light.dev406
-                name: Ambi Licht WZ
-            square: false
-            columns: 2
+                entity: light.esszimmer_govee_table_lamp_2
+            columns: 1
+          - square: false
+            type: grid
+            columns: 1
+            cards:
+              - type: entities
+                entities:
+                  - remote.70pus8555_12
+                title: Fernseher Wohnzimmer
+              - type: media-control
+                entity: media_player.70pus8555_12
         columns: 1
         square: false
-  - title: Garten
-    path: garten
-    icon: mdi:flower
-    badges: []
-    cards:
-      - type: grid
-        cards:
-          - type: grid
-            cards:
-              - type: light
-                name: Wand
-                entity: light.dev50_r5
-              - type: light
-                entity: light.dev50_r7
-                name: Boden
-              - type: light
-                entity: light.dev50_r3
-                icon: mdi:lamp
-                name: Steh links
-              - type: light
-                entity: light.dev50_r6
-                name: Steh rechts
-              - type: light
-                entity: light.dev50_r1
-                name: Strahler 1
-              - type: light
-                entity: light.dev50_r4
-                name: Strahler 2
-            square: false
-            columns: 3
-          - type: grid
-            cards:
-              - type: button
-                tap_action:
-                  action: toggle
-                entity: light.dev01
-                name: Pool
-              - type: button
-                tap_action:
-                  action: toggle
-                entity: light.dev50_r2
-                name: Brunnen
-            columns: 2
-            square: false
-          - type: grid
-            cards:
-              - type: sensor
-                graph: line
-                entity: sensor.dev28_temperature_dht
-                name: Außen
-                unit: °C
-              - type: sensor
-                graph: line
-                entity: sensor.dev28_temperature_dht1
-                name: Innen
-                unit: °C
-              - type: sensor
-                graph: line
-                entity: sensor.dev28_humidity_dht
-                name: Außen
-                icon: mdi:water
-                unit: '%'
-              - type: sensor
-                graph: line
-                entity: sensor.dev28_humidity_dht1
-                name: Innen
-                icon: mdi:water
-                unit: '%'
-            columns: 2
-            square: false
-        square: false
-        columns: 1
   - title: Geräte
     path: gerate
     icon: mdi:garage-open-variant
@@ -190,12 +146,15 @@ views:
                 tap_action:
                   action: more-info
                 name: Holz
-              - type: button
+              - show_name: true
+                show_icon: true
+                type: button
                 tap_action:
                   action: more-info
                 entity: binary_sensor.dev62_motion
                 name: Carport
                 icon: mdi:run
+                show_state: false
               - type: button
                 tap_action:
                   action: more-info
@@ -226,30 +185,33 @@ views:
                 detail: 1
             columns: 2
             square: false
-          - type: grid
+          - show_state: true
+            show_name: true
+            camera_view: auto
+            fit_mode: cover
+            type: picture-entity
+            entity: camera.192_168_178_20
+            image: https://demo.home-assistant.io/stub_config/bedroom.png
+            camera_image: camera.192_168_178_20
+          - square: true
+            type: grid
             cards:
               - type: entity
-                entity: binary_sensor.dev301_garb_rest
-                name: Restmüll
-                icon: mdi:delete
+                entity: switch.plugsg3_5
+                icon: mdi:printer-3d
+                name: Drucker
                 state_color: true
               - type: entity
-                entity: binary_sensor.dev301_garb_organic
-                name: Bioabfall
-                icon: mdi:delete
+                entity: sensor.plugsg3_5_leistung
+              - type: entity
+                entity: switch.plugsg3_6
+                icon: mdi:snowflake
+                name: Kühlschrank
                 state_color: true
               - type: entity
-                entity: binary_sensor.dev301_garb_paper
-                name: Papier
-                icon: mdi:delete
-                state_color: true
-              - type: entity
-                entity: binary_sensor.dev301_garb_plastic
-                name: Gelber Sack
-                icon: mdi:delete
-                state_color: true
+                entity: sensor.plugsg3_6_leistung
+                icon: mdi:snowflake
             columns: 2
-            square: false
         square: false
         columns: 1
   - title: Flur
@@ -470,7 +432,8 @@ views:
                 icon: mdi:water
                 detail: 1
             square: false
-          - type: grid
+          - square: false
+            type: grid
             cards:
               - show_name: true
                 show_icon: true
@@ -479,24 +442,7 @@ views:
                   action: toggle
                 entity: switch.lidl_relay1
                 name: Arbeit
-              - type: gauge
-                entity: sensor.lidl_switch1_batt
-                max: 100
-                name: Battery
-                unit: '%'
-                min: 0
-                severity:
-                  green: 50
-                  yellow: 30
-                  red: 0
-              - type: button
-                tap_action:
-                  action: toggle
-                entity: switch.lidl_power6
-                name: Arbeitsbereich
-                icon: mdi:lamp
-            columns: 3
-            square: false
+            columns: 1
           - square: false
             type: grid
             cards:
@@ -507,20 +453,16 @@ views:
             type: grid
             cards:
               - type: entity
-                entity: >-
-                  sensor.hp_color_laser_mfp_179fnw_black_toner_s_n_crum_220106a1d91
+                entity: sensor.hp_color_laser_mfp_179fnw_black_toner_s_n_crum_220106a1d91
                 name: Black
               - type: entity
-                entity: >-
-                  sensor.hp_color_laser_mfp_179fnw_cyan_toner_s_n_crum_210914a9ac5
+                entity: sensor.hp_color_laser_mfp_179fnw_cyan_toner_s_n_crum_210914a9ac5
                 name: Cyan
               - type: entity
-                entity: >-
-                  sensor.hp_color_laser_mfp_179fnw_magenta_toner_s_n_crum_210615ac892
+                entity: sensor.hp_color_laser_mfp_179fnw_magenta_toner_s_n_crum_210615ac892
                 name: Magenta
               - type: entity
-                entity: >-
-                  sensor.hp_color_laser_mfp_179fnw_yellow_toner_s_n_crum_240201a60fe
+                entity: sensor.hp_color_laser_mfp_179fnw_yellow_toner_s_n_crum_240201a60fe
                 name: Yellow
             columns: 4
         columns: 1
@@ -558,8 +500,8 @@ views:
                 tap_action:
                   action: toggle
                 entity: switch.dev401_relay3
-                name: Power
-                icon: mdi:power-socket-de
+                name: Lichterkette
+                icon: mdi:candle
                 hold_action:
                   action: more-info
               - show_name: true
@@ -582,6 +524,13 @@ views:
             entity: binary_sensor.dev401_switch1
             icon: mdi:motion-sensor
             name: Bewegung
+          - camera_view: auto
+            fit_mode: cover
+            type: picture-glance
+            title: Haustür
+            image: https://demo.home-assistant.io/stub_config/kitchen.png
+            entities: []
+            camera_image: camera.192_168_178_36
         columns: 1
         square: false
   - title: HWR
@@ -598,7 +547,7 @@ views:
                 type: button
                 tap_action:
                   action: more-info
-                entity: binary_sensor.sonoff_move1
+                entity: binary_sensor.lidl_bewegung_02
                 name: HWR
                 icon: mdi:run
               - show_name: true
@@ -621,8 +570,16 @@ views:
                 name: HWR
                 unit: '%'
                 detail: 1
+              - show_name: true
+                show_icon: true
+                type: button
+                tap_action:
+                  action: toggle
+                entity: binary_sensor.shellysmoke_hwr_smoke
               - type: gauge
-                entity: sensor.ewelink_ms01_batterie
+                entity: sensor.shellysmoke_hwr_battery
+              - type: gauge
+                entity: sensor.lidl_bewegung_bat_02
                 min: 0
                 max: 100
                 name: Beweg
@@ -641,9 +598,321 @@ views:
                   green: 50
                   yellow: 30
                   red: 0
+              - type: gauge
+                entity: sensor.ds220_1_temperatur
+                name: Synology Temp
+                max: 85
+                needle: false
+                severity:
+                  green: 0
+                  yellow: 50
+                  red: 60
+              - show_name: true
+                show_icon: true
+                type: button
+                tap_action:
+                  action: toggle
+                entity: switch.shelly1
+                name: USB Ladestation
+              - show_name: true
+                show_icon: true
+                type: button
+                tap_action:
+                  action: toggle
+                entity: switch.plugsg3_2_switch_0
+                name: Trockner
+              - show_name: true
+                show_icon: true
+                type: button
+                tap_action:
+                  action: toggle
+                entity: switch.plugsg3_3_switch_0
+                name: Waschmaschine
             square: false
             columns: 2
+          - square: false
+            type: grid
+            cards:
+              - type: gauge
+                entity: sensor.plugsg3_2_switch_0_power
+                max: 2000
+                name: Trockner
+              - type: gauge
+                entity: sensor.plugsg3_3_switch_0_power
+                name: Waschmaschine
+                max: 1942
+            columns: 1
+          - square: true
+            type: grid
+            cards:
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: binary_sensor.shellyflood_1_flood
+                name: Wasser HWR
+              - graph: line
+                type: sensor
+                entity: sensor.shellyflood_1_temperature
+                detail: 1
+                name: Flood Temperatur
+              - type: gauge
+                entity: sensor.shellyflood_1_battery
+                name: Flood Battery
+                unit: '%'
+            columns: 2
         square: false
+        columns: 1
+  - title: Kitchen
+    path: kitchen
+    icon: mdi:stove
+    cards:
+      - square: true
+        type: grid
+        cards:
+          - type: entity
+            entity: binary_sensor.lidl_window1
+            icon: mdi:window-open-variant
+            state_color: true
+            name: Fenster
+          - show_name: true
+            show_icon: true
+            type: button
+            tap_action:
+              action: toggle
+            entity: switch.lidl_relay5
+            icon: mdi:fan
+            name: Dunste
+            show_state: false
+          - type: light
+            entity: light.shellyplusrgbwpm_device1_light_0
+            name: Tresen Esszimmer
+          - type: light
+            entity: light.shellyplusrgbwpm_device1_light_1
+            name: Tresen Küche
+          - type: light
+            entity: light.shellyplusrgbwpm_device2_light_0
+            name: Küche Wand
+        columns: 2
+  - title: Garten
+    path: garten
+    icon: mdi:flower
+    badges: []
+    cards:
+      - type: grid
+        cards:
+          - square: false
+            type: grid
+            cards:
+              - type: light
+                entity: light.dev50_r3
+                icon: mdi:floor-lamp
+                name: Steh links
+              - type: light
+                entity: light.dev50_r2
+                icon: mdi:floor-lamp
+                name: Steh rechts
+              - type: light
+                entity: light.dev50_r5
+                name: Grill Wand
+                icon: mdi:coach-lamp
+              - type: light
+                name: Grill Wand
+                entity: light.dev50_r8
+                icon: mdi:ceiling-light
+            columns: 2
+          - type: grid
+            cards:
+              - type: sensor
+                graph: line
+                entity: sensor.dev28_temperature_dht
+                name: Außen
+                unit: °C
+              - type: sensor
+                graph: line
+                entity: sensor.dev28_temperature_dht1
+                name: Innen
+                unit: °C
+              - type: sensor
+                graph: line
+                entity: sensor.dev28_humidity_dht
+                name: Außen
+                icon: mdi:water
+                unit: '%'
+              - type: sensor
+                graph: line
+                entity: sensor.dev28_humidity_dht1
+                name: Innen
+                icon: mdi:water
+                unit: '%'
+            columns: 2
+            square: false
+        square: false
+        columns: 1
+  - title: Garden Irrigation
+    path: garden_irrigation
+    icon: mdi:sprinkler-variant
+    badges: []
+    cards:
+      - square: false
+        type: grid
+        cards:
+          - clock_style: digital
+            clock_size: medium
+            show_seconds: true
+            no_background: false
+            type: clock
+            face_style: markers
+          - type: entity
+            entity: input_select.irrigation_mode
+            icon: ''
+            state_color: true
+            name: Mode
+          - square: false
+            type: grid
+            cards:
+              - type: entity
+                entity: input_datetime.irrigation_start_1
+                name: Start Sequence 1
+              - type: entity
+                entity: input_datetime.irrigation_start_2
+                name: Start Sequence 2
+            columns: 2
+          - type: entity
+            entity: input_number.irrigation_duration
+            name: Beregnungsdauer
+          - square: false
+            type: grid
+            cards:
+              - type: entity
+                entity: input_number.irrigation_resttime_v1
+                name: Restzeit V1
+                icon: mdi:timer-sand
+              - type: entity
+                entity: input_number.irrigation_resttime_v2
+                name: Restzeit V2
+                icon: mdi:timer-sand
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: switch.shellypro2_1_2
+                icon: mdi:sprinkler
+                name: Ventil 1
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: switch.shellypro2_1_3
+                icon: mdi:sprinkler
+                name: Ventil 2
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: binary_sensor.shellypro2_1_1_eingang_0
+                icon: mdi:light-switch
+                name: Schalter Ventil 1
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: binary_sensor.shellypro2_1_1_eingang_1
+                name: Schalter Ventil 2
+                icon: mdi:light-switch
+            columns: 2
+          - type: entity
+            entity: input_number.hydrade_level
+            name: Bodenfeuchte
+            unit: mm
+          - type: weather-forecast
+            entity: weather.forecast_home
+            forecast_type: daily
+          - type: entity
+            entity: input_number.temporary_forecast
+            name: Niederschlagsprognose
+        columns: 1
+    type: masonry
+  - type: masonry
+    path: terrasse
+    title: Terrasse
+    icon: mdi:table-furniture
+    cards:
+      - square: false
+        type: grid
+        cards:
+          - square: false
+            type: grid
+            cards:
+              - type: entity
+                entity: sensor.shellybluht1_1_temperatur
+                name:
+                  type: entity
+              - type: entity
+                entity: sensor.shellybluht1_1_luftfeuchtigkeit
+                name:
+                  type: entity
+            columns: 2
+          - square: false
+            type: grid
+            cards:
+              - type: entity
+                entity: binary_sensor.shellyblumo1_1_bewegung
+                name:
+                  type: entity
+              - type: entity
+                entity: sensor.shellyblumo1_1_beleuchtungsstarke
+                name:
+                  type: entity
+            columns: 2
+          - square: false
+            type: grid
+            cards:
+              - type: gauge
+                entity: sensor.shellybluht1_1_batterie
+                name: BATT HT
+                needle: false
+              - type: gauge
+                entity: sensor.shellyblumo1_1_batterie
+                name: BATT MOT
+            columns: 2
+          - square: true
+            type: grid
+            cards:
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: light.glas_house_lights
+                name: Bodenspots
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: light.dev50_r1
+                name: Steckdose links
+                icon: mdi:power-plug
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: light.dev50_r4
+                name: Steckdose rechts
+                icon: mdi:power-plug
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: light.glas_house_lights_wall
+                name: Wandlicht
+                show_state: false
+            columns: 4
+          - square: false
+            type: grid
+            cards:
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: input_boolean.terrace_automatik_stop
+                name: Automatik Override
+              - show_name: true
+                show_icon: true
+                type: button
+                entity: light.dev50_r7
+                name: Bodenlicht Reset
+                icon: mdi:lock-reset
+            columns: 2
         columns: 1
   - title: Weihnachten
     path: weihnachten
@@ -654,36 +923,31 @@ views:
         cards:
           - type: grid
             cards:
-              - type: button
+              - show_name: true
+                show_icon: true
+                type: button
                 tap_action:
                   action: toggle
-                entity: light.dev01
+                entity: switch.lidl_relay4
                 icon: mdi:lamp
-                name: Garten
-              - type: button
+                name: Esszimmer
+              - show_name: true
+                show_icon: true
+                type: button
                 tap_action:
                   action: toggle
-                entity: switch.lidl_power5
-                icon: mdi:lamp
-                name: Pyramide
-              - type: button
-                tap_action:
-                  action: toggle
-                entity: switch.tasmota3
+                entity: switch.dev401_relay3
                 icon: mdi:lamp
                 name: Haustür
+              - show_name: true
+                show_icon: true
+                type: button
+                tap_action:
+                  action: toggle
+                entity: light.dev50_r5
+                icon: mdi:lamp
+                name: GrillPavillion
             columns: 2
             square: false
         columns: 1
         square: false
-  - title: Alarm Control
-    path: alarm-control
-    icon: mdi:alarm-light
-    badges: []
-    cards:
-      - type: alarm-panel
-        states:
-          - arm_away
-          - arm_night
-        entity: alarm_control_panel.ha_alarm
-        name: Alarm Control
